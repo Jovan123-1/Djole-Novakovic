@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { router } from '@inertiajs/react';
 import Header from '@/Layouts/header';
 import Baner from '@/Components/Baner';
 import CategoryGrid, { Kategorija } from '@/Components/CategoryGrid';
@@ -19,6 +20,12 @@ export default function Welcome({ categories, subcategories }: WelcomeProps) {
     const handleBack = () => {
         setSelectedCategory(null);
     };
+
+    const handleShopClick = (subcategory: Kategorija) => {
+        router.visit(`/proizvodi/${subcategory.slug}`, {
+        })
+    }
+
     return (
         <div className="min-h-screen bg-slate-50/70 text-slate-800 antialiased">
             <Header />
@@ -38,6 +45,7 @@ export default function Welcome({ categories, subcategories }: WelcomeProps) {
                         onBack={handleBack}
                         subcategories={subcategories}
                         className="mt-10"
+                        onShopClick={handleShopClick}
                     />
                 )}
             </main>

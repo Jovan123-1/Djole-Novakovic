@@ -2,7 +2,7 @@ import React from 'react';
 
 interface IconButtonProps {
     text: string;
-    iconSrc: string;
+    iconSrc?: string;
     onClick?: () => void;
     className?: string;
     iconClassName?: string;
@@ -13,7 +13,7 @@ export default function IconButton({ text, iconSrc, onClick, className = "", ico
 
     return (
         <button type="button" className={`${baseStyles} ${className}`} onClick={onClick}>
-            <img src={iconSrc} alt={text} className={`w-4 h-4 sm:w-5 sm:h-5 object-contain ${iconClassName}`} />
+            {iconSrc && (<img src={iconSrc} alt={text} className={`w-4 h-4 sm:w-5 sm:h-5 object-contain ${iconClassName}`} />)}
             <span className="text-sm">{text}</span>
         </button>
     );

@@ -7,6 +7,7 @@ interface SubCategoryGridProps {
     subcategories: Kategorija[];
     onBack?: () => void;
     className?: string;
+    onShopClick: (subcategory: Kategorija) => void;
 }
 
 const filter = (subcategories: Kategorija[], categoryId: number): Kategorija[] => {
@@ -19,6 +20,7 @@ export default function SubCategoryGrid({
     className = "",
     categoryName,
     onBack,
+    onShopClick
 }: SubCategoryGridProps) {
     const filteredCategories = filter(subcategories, categoryId);
 
@@ -38,6 +40,7 @@ export default function SubCategoryGrid({
             <CategoryGrid
                 categories={filteredCategories}
                 className="grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"
+                CategoryClick={onShopClick}
             />
         </div>
     );
