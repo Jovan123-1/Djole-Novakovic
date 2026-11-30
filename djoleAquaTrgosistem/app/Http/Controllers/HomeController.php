@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Korisnici;
 use App\Models\Kategorija;
 use App\Models\Proizvod;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
 
 class HomeController extends Controller
 {
@@ -37,4 +40,5 @@ class HomeController extends Controller
             'products' => $proizvodi
         ]);
     }
+
 }

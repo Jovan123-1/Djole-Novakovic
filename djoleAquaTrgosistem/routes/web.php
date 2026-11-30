@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\HomeController;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index']);
-Route::get('/proizvodi/{slug}', [HomeController::class, 'Products']);
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/proizvodi/{slug}', [HomeController::class, 'Products'])->name('products.byCategory');
 
+require __DIR__ . '/auth.php';
