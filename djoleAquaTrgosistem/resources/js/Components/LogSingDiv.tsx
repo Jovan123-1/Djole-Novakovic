@@ -52,6 +52,11 @@ export default function LogSingDiv({ isOpen = true, className = "", onClose, use
                         </p>
                     </div>
                     <IconButton
+                        text="Settings"
+                        iconSrc="/images/icons/setting.png"
+                        className="w-full sm:w-auto justify-center text-center whitespace-nowrap bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-slate-300 text-xs sm:text-sm px-3.5 py-2 rounded-lg transition-all duration-200"
+                    />
+                    <IconButton
                         text="Log out"
                         iconSrc="/images/icons/enter.png"
                         onClick={onClickLogout}

@@ -1,6 +1,7 @@
 import React from "react";
 import IconButton from "@/Components/iconButtons";
 import { useForm } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 
 export default () => {
     const { data, setData, post, processing, errors } = useForm({
@@ -12,6 +13,10 @@ export default () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         post('/login')
+    }
+
+    const visitClick = () => {
+        router.visit('/register')
     }
 
     const errorMessage = errors.email || errors.password || Object.values(errors)[0];
@@ -90,6 +95,7 @@ export default () => {
                         <IconButton
                             text="Registruj se"
                             className="w-full justify-center bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-slate-300 font-semibold py-2.5 shadow-xs"
+                            onClick={visitClick}
                         />
                     </div>
                 </div>
