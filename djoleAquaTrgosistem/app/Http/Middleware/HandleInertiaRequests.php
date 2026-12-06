@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Kategorija;
+use App\Models\Korpa;
+use App\Models\ListaZelja;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -29,11 +32,38 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $userId = $request->user()?->id;
+        $gost = $request->attributes->get('current_gost');
+        $gostId = $gost?->id;
+
         return [
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
+                'guest' => $userId ? null : $gost?->makeHidden('guest_token'),
             ],
+            'cart' => fn() => ($userId || $gostId)
+                ? Korpa::with('product')
+                    ->when($userId, fn($q) => $q->where('user_id', $userId))
+                    ->when(!$userId && $gostId, fn($q) => $q->where('gost_id', $gostId))
+                    ->get()
+                    ->filter(fn($item) => $item->product !== null)
+                    ->map(fn($item) => $item->makeHidden('product_id')->toArray())
+                    ->values()
+                    ->toArray()
+                : [],
+            'wish' => fn() => ($userId || $gostId)
+                ? ListaZelja::with('product')
+                    ->when($userId, fn($q) => $q->where('user_id', $userId))
+                    ->when(!$userId && $gostId, fn($q) => $q->where('gost_id', $gostId))
+                    ->get()
+                    ->filter(fn($item) => $item->product !== null)
+                    ->map(fn($item) => $item->makeHidden('product_id')->toArray())
+                    ->values()
+                    ->toArray()
+                : [],
+            'cate' => fn() => ($userId || $gostId) ?
+                Kategorija::take(10)->get() : [],
         ];
     }
 }

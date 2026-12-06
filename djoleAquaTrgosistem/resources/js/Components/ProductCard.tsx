@@ -1,29 +1,72 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Product } from "@/Pages/Products";
 import IconButton from "./iconButtons";
+import { router } from "@inertiajs/react";
 
 interface ProductCardProps {
     product: Product;
     onSelect?: (product: Product) => void;
-    onAddToCart?: (product: Product) => void;
     className?: string;
 }
 
 export default function ProductCard({
     product,
     onSelect,
-    onAddToCart,
     className = "",
 }: ProductCardProps) {
     const inStock = product.stock_quantity > 0;
     const imageSrc = product.image_url || "/images/placeholder-product.png";
+    const [cartClicked, setCartClicked] = useState(false);
+    const [quantity, setQuantity] = useState<number>(1);
+    const cartBoxRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!cartClicked) return;
+
+        const handleOutsideClick = (e: MouseEvent) => {
+            if (cartBoxRef.current && !cartBoxRef.current.contains(e.target as Node)) {
+                setCartClicked(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleOutsideClick);
+        return () => document.removeEventListener("mousedown", handleOutsideClick);
+    }, [cartClicked]);
+
+    const onLove = (product: Product): void => {
+        router.post("/lista-zelja/dodaj",
+            {
+                product: product.id,
+            },
+            { preserveScroll: true }
+        );
+    };
+
+    const onBuy = (product: Product) => {
+        setCartClicked(false);
+        const validQuantity = quantity > 0 && Number.isInteger(quantity) ? quantity : 1;
+
+        router.post("/korpa/dodaj",
+            {
+                product: product.id,
+                quantity: validQuantity
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setQuantity(1)
+            }
+        );
+    };
+
+    const onClickCart = () => {
+        setCartClicked((prev) => !prev);
+    };
 
     return (
         <div
             onClick={() => onSelect?.(product)}
-            className={`group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md ${
-                onSelect ? "cursor-pointer" : ""
-            } ${className}`}
+            className={`group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md ${onSelect ? "cursor-pointer" : ""
+                } ${className}`}
         >
             <div>
                 <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3">
@@ -51,11 +94,10 @@ export default function ProductCard({
                         {product.brand || "Aqua Trgosistem"}
                     </span>
                     <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${
-                            inStock
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-rose-50 text-rose-700"
-                        }`}
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${inStock
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-rose-50 text-rose-700"
+                            }`}
                     >
                         {inStock ? "Na stanju" : "Nema na stanju"}
                     </span>
@@ -103,15 +145,44 @@ export default function ProductCard({
                     </div>
                 </div>
 
-                <IconButton
-                    iconSrc="/images/icons/shopping-cart.png"
-                    iconClassName="brightness-0 invert"
-                    className="shrink-0 border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
-                    text="Korpa"
-                    onClick={() => {
-                        onAddToCart?.(product);
-                    }}
-                />
+                <div ref={cartBoxRef} className="relative flex shrink-0 items-center gap-1.5">
+                    {cartClicked && (
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                onBuy(product);
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute bottom-full right-0 z-20 mb-2 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-lg"
+                        >
+                            <span className="text-xs font-semibold text-slate-600">
+                                Količina:
+                            </span>
+                            <input
+                                type="number"
+                                min={1}
+                                value={quantity}
+                                onChange={(e) => setQuantity(Number(e.target.value))}
+                                className="w-20 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-center text-sm font-bold text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20"
+                            />
+                        </form>
+                    )}
+                    <IconButton
+                        text=""
+                        iconSrc="/images/icons/love.png"
+                        className="shrink-0 gap-0 border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-600 shadow-sm transition-all duration-200 hover:border-rose-200 hover:bg-rose-50 hover:shadow-md active:scale-95"
+                        onClick={() => onLove(product)}
+                    />
+                    <IconButton
+                        iconSrc="/images/icons/shopping-cart.png"
+                        iconClassName="brightness-0 invert"
+                        className="w-[92px] shrink-0 justify-center border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
+                        text={cartClicked ? "Kupi" : "Korpa"}
+                        onClick={() => {
+                            cartClicked ? onBuy(product) : onClickCart();
+                        }}
+                    />
+                </div>
             </div>
         </div>
     );

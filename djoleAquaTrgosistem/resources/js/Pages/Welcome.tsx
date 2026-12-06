@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import Header from '@/Layouts/header';
 import Baner from '@/Components/Baner';
@@ -8,23 +8,34 @@ import SubCategoryGrid from '@/Components/SubCategoryGrid';
 interface WelcomeProps {
     categories: Kategorija[];
     subcategories: Kategorija[];
-
+    initialCategory?: Kategorija | null;
 }
 
-export default function Welcome({ categories, subcategories }: WelcomeProps) {
+export default function Welcome({
+    categories,
+    subcategories,
+    initialCategory = null,
+}: WelcomeProps) {
+    const [selectedCategory, setSelectedCategory] = useState<Kategorija | null>(initialCategory);
 
-    const [selectedCategory, setSelectedCategory] = useState<Kategorija | null>(null);
+    useEffect(() => {
+        setSelectedCategory(initialCategory);
+    }, [initialCategory]);
+
     const handlerClick = (kategorija: Kategorija) => {
         setSelectedCategory(kategorija);
-    }
+    };
+
     const handleBack = () => {
         setSelectedCategory(null);
+        if (window.location.pathname !== '/') {
+            router.visit('/', { preserveScroll: true });
+        }
     };
 
     const handleShopClick = (subcategory: Kategorija) => {
-        router.visit(`/proizvodi/${subcategory.slug}`, {
-        })
-    }
+        router.visit(`/proizvodi/${subcategory.slug}`);
+    };
 
     return (
         <div className="min-h-screen bg-slate-50/70 text-slate-800 antialiased">

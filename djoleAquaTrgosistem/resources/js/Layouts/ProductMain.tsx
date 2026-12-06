@@ -5,7 +5,7 @@ import ProductsGrid from "@/Components/ProductsGrid";
 import { router } from "@inertiajs/react";
 
 export default ({ subcategory, products }: ProductProps) => {
-    const OnCLick = () => {
+    const OnClick = () => {
         router.visit('/');
     };
 
@@ -16,8 +16,8 @@ export default ({ subcategory, products }: ProductProps) => {
                     <div className="flex items-center gap-4">
                         <IconButton
                             text="< Nazad"
+                            onClick={OnClick}
                             className="rounded-lg border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
-                            onClick={OnCLick}
                         />
                         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                             {subcategory?.name}

@@ -41,4 +41,9 @@ class Korisnici extends Authenticatable
     {
         return $this->password_hash;
     }
+
+    public function podaciOFirmi()
+    {
+        return $this->hasOne(PodaciOFirmi::class, 'user_id');
+    }
 }

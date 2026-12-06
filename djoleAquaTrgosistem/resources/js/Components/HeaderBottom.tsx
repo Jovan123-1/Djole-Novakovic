@@ -1,17 +1,114 @@
-import React from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
+import { router } from "@inertiajs/react";
 import IconButton from "./iconButtons";
+import { Kategorija } from "./CategoryGrid";
 
-interface IHeaderBottomProps { }
+interface IHeaderBottomProps {
+    cate: Kategorija[];
+}
 
-export default function HeaderBottom({ }: IHeaderBottomProps) {
+export default function HeaderBottom({ cate }: IHeaderBottomProps) {
+    const navRef = useRef<HTMLElement>(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+
+    const checkScroll = useCallback(() => {
+        const el = navRef.current;
+        if (!el) return;
+
+        setCanScrollLeft(el.scrollLeft > 4);
+        setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }, []);
+
+    useEffect(() => {
+        checkScroll();
+        window.addEventListener("resize", checkScroll);
+        return () => window.removeEventListener("resize", checkScroll);
+    }, [cate, checkScroll]);
+
+    const scrollNav = (direction: "left" | "right") => {
+        const el = navRef.current;
+        if (!el) return;
+
+        const offset = direction === "left" ? -280 : 280;
+        el.scrollBy({ left: offset, behavior: "smooth" });
+    };
+
     return (
-        <div className="flex w-full items-center bg-slate-800 border-b border-slate-700 px-4 sm:px-8 lg:px-[100px] xl:px-[140px] py-2 shadow-xs">
+        <div className="flex w-full items-center gap-3 border-b border-slate-700/80 bg-slate-800 px-4 py-2 shadow-xs sm:px-8 lg:px-[100px] xl:px-[140px]">
             <IconButton
                 text="SVE OPCIJE"
                 iconSrc="/images/icons/menus.png"
-                className="rounded-lg border-none bg-blue-600 px-3.5 py-2 text-white font-semibold transition-all duration-200 hover:bg-blue-500 shadow-sm active:scale-95"
+                className="shrink-0 rounded-lg border-none bg-blue-600 px-3.5 py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-blue-500 hover:shadow active:scale-95"
                 iconClassName="brightness-0 invert"
             />
+
+            {cate.length > 0 && (
+                <>
+                    <div className="h-5 w-px shrink-0 bg-slate-700" />
+
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        {canScrollLeft && (
+                            <button
+                                type="button"
+                                onClick={() => scrollNav("left")}
+                                aria-label="Pomeri levo"
+                                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-600/80 bg-slate-700/90 text-slate-200 shadow-xs transition-all duration-200 hover:border-blue-500 hover:bg-blue-600 hover:text-white active:scale-95"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    className="h-4 w-4"
+                                >
+                                    <path
+                                        fillRule="evenodd"
+                                        d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z"
+                                        clipRule="evenodd"
+                                    />
+                                </svg>
+                            </button>
+                        )}
+
+                        <nav
+                            ref={navRef}
+                            onScroll={checkScroll}
+                            className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        >
+                            {cate.map((c) => (
+                                <IconButton
+                                    key={c.id}
+                                    text={c.name}
+                                    onClick={() => router.visit(`/${c.slug}`)}
+                                    className="shrink-0 whitespace-nowrap rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-slate-200 transition-all duration-200 hover:border-slate-600/80 hover:bg-slate-700/70 hover:text-white active:scale-95"
+                                />
+                            ))}
+                        </nav>
+
+                        {canScrollRight && (
+                            <button
+                                type="button"
+                                onClick={() => scrollNav("right")}
+                                aria-label="Pomeri desno"
+                                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-600/80 bg-slate-700/90 text-slate-200 shadow-xs transition-all duration-200 hover:border-blue-500 hover:bg-blue-600 hover:text-white active:scale-95"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    className="h-4 w-4"
+                                >
+                                    <path
+                                        fillRule="evenodd"
+                                        d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z"
+                                        clipRule="evenodd"
+                                    />
+                                </svg>
+                            </button>
+                        )}
+                    </div>
+                </>
+            )}
         </div>
     );
 }

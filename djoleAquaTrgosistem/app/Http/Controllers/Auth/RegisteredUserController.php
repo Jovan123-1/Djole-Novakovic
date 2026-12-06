@@ -53,6 +53,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($korisnik);
 
-        return redirect('/');
+        if ($korisnik->user_type === 'pravno_lice') {
+            return redirect()->route('firma.create');
+        }
+
+        return redirect(route('home', absolute: false));
     }
 }
