@@ -1,5 +1,6 @@
 import React from "react";
 import Header from "@/Layouts/header";
+import Footer from "@/Layouts/Footer";
 import { Kategorija } from "@/Components/CategoryGrid";
 import ProductMain from "@/Layouts/ProductMain";
 
@@ -28,12 +29,15 @@ export interface ProductProps {
 
 export default ({ subcategory, products }: ProductProps) => {
     return (
-        <div className="min-h-screen bg-slate-50/70 text-slate-800 antialiased">
+        <div className="flex min-h-screen flex-col bg-slate-50/70 text-slate-800 antialiased">
             <Header />
-            <ProductMain
-                subcategory={subcategory}
-                products={products}
-            />
+            <div className="flex-1">
+                <ProductMain
+                    subcategory={subcategory}
+                    products={products}
+                />
+            </div>
+            <Footer />
         </div>
     );
 };

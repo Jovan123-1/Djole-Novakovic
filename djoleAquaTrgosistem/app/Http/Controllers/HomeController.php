@@ -27,15 +27,11 @@ class HomeController extends Controller
 
     public function index(?string $slug = null)
     {
-        $categories = Kategorija::whereNull('parent_id')->get();
-        $subcategories = Kategorija::whereNotNull('parent_id')->get();
         $selectedCategory = $slug
             ? Kategorija::where('slug', $slug)->first()
             : null;
 
         return Inertia::render('Welcome', [
-            'categories' => $categories,
-            'subcategories' => $subcategories,
             'initialCategory' => $selectedCategory,
         ]);
     }

@@ -2,13 +2,23 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import { router } from "@inertiajs/react";
 import IconButton from "./iconButtons";
 import { Kategorija } from "./CategoryGrid";
+import HeaderAllOptions from "./HeaderAllOptions";
 
 interface IHeaderBottomProps {
     cate: Kategorija[];
+    allOptionsOpen: boolean;
+    setAllOptionsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    onOpenMenu?: () => void;
 }
 
-export default function HeaderBottom({ cate }: IHeaderBottomProps) {
+export default function HeaderBottom({
+    cate,
+    allOptionsOpen,
+    setAllOptionsOpen,
+    onOpenMenu,
+}: IHeaderBottomProps) {
     const navRef = useRef<HTMLElement>(null);
+    const allOptionsWrapperRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -26,6 +36,21 @@ export default function HeaderBottom({ cate }: IHeaderBottomProps) {
         return () => window.removeEventListener("resize", checkScroll);
     }, [cate, checkScroll]);
 
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            const target = e.target as Node;
+            if (
+                allOptionsWrapperRef.current &&
+                !allOptionsWrapperRef.current.contains(target)
+            ) {
+                setAllOptionsOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [setAllOptionsOpen]);
+
     const scrollNav = (direction: "left" | "right") => {
         const el = navRef.current;
         if (!el) return;
@@ -36,12 +61,27 @@ export default function HeaderBottom({ cate }: IHeaderBottomProps) {
 
     return (
         <div className="flex w-full items-center gap-3 border-b border-slate-700/80 bg-slate-800 px-4 py-2 shadow-xs sm:px-8 lg:px-[100px] xl:px-[140px]">
-            <IconButton
-                text="SVE OPCIJE"
-                iconSrc="/images/icons/menus.png"
-                className="shrink-0 rounded-lg border-none bg-blue-600 px-3.5 py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-blue-500 hover:shadow active:scale-95"
-                iconClassName="brightness-0 invert"
-            />
+            <div ref={allOptionsWrapperRef} className="relative shrink-0">
+                <IconButton
+                    text="SVE OPCIJE"
+                    iconSrc="/images/icons/menus.png"
+                    onClick={() => {
+                        onOpenMenu?.();
+                        setAllOptionsOpen((prev) => !prev);
+                    }}
+                    className={`shrink-0 rounded-lg border-none px-3.5 py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-all duration-200 active:scale-95 ${allOptionsOpen
+                        ? "bg-blue-500 ring-2 ring-blue-300/40"
+                        : "bg-blue-600 hover:bg-blue-500 hover:shadow"
+                        }`}
+                    iconClassName="brightness-0 invert"
+                />
+
+                {allOptionsOpen && (
+                    <div className="absolute left-0 top-full z-50 mt-2.5">
+                        <HeaderAllOptions onClose={() => setAllOptionsOpen(false)} />
+                    </div>
+                )}
+            </div>
 
             {cate.length > 0 && (
                 <>
@@ -79,7 +119,10 @@ export default function HeaderBottom({ cate }: IHeaderBottomProps) {
                                 <IconButton
                                     key={c.id}
                                     text={c.name}
-                                    onClick={() => router.visit(`/${c.slug}`)}
+                                    onClick={() => {
+                                        setAllOptionsOpen(false);
+                                        router.visit(`/${c.slug}`);
+                                    }}
                                     className="shrink-0 whitespace-nowrap rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs font-medium text-slate-200 transition-all duration-200 hover:border-slate-600/80 hover:bg-slate-700/70 hover:text-white active:scale-95"
                                 />
                             ))}

@@ -1,22 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+import { PageProps } from '@inertiajs/core';
 import Header from '@/Layouts/header';
+import Footer from '@/Layouts/Footer';
 import Baner from '@/Components/Baner';
 import CategoryGrid, { Kategorija } from '@/Components/CategoryGrid';
 import SubCategoryGrid from '@/Components/SubCategoryGrid';
 
-interface WelcomeProps {
-    categories: Kategorija[];
-    subcategories: Kategorija[];
+type WelcomeProps = PageProps & {
+    cate?: Kategorija[];
+    subcate?: Kategorija[];
     initialCategory?: Kategorija | null;
-}
+};
 
-export default function Welcome({
-    categories,
-    subcategories,
-    initialCategory = null,
-}: WelcomeProps) {
-    const [selectedCategory, setSelectedCategory] = useState<Kategorija | null>(initialCategory);
+export default function Welcome() {
+    const {
+        cate = [],
+        subcate = [],
+        initialCategory = null,
+    } = usePage<WelcomeProps>().props;
+
+    const [selectedCategory, setSelectedCategory] = useState<Kategorija | null>(
+        initialCategory
+    );
 
     useEffect(() => {
         setSelectedCategory(initialCategory);
@@ -38,14 +44,14 @@ export default function Welcome({
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/70 text-slate-800 antialiased">
+        <div className="flex min-h-screen flex-col bg-slate-50/70 text-slate-800 antialiased">
             <Header />
-            <main className="w-full px-4 sm:px-8 lg:px-[100px] xl:px-[140px] py-6">
+            <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:px-[100px] xl:px-[140px]">
                 <Baner />
                 {!selectedCategory && (
                     <CategoryGrid
                         CategoryClick={handlerClick}
-                        categories={categories}
+                        categories={cate}
                         className="mt-10"
                     />
                 )}
@@ -54,12 +60,13 @@ export default function Welcome({
                         categoryId={selectedCategory.id}
                         categoryName={selectedCategory.name}
                         onBack={handleBack}
-                        subcategories={subcategories}
+                        subcategories={subcate}
                         className="mt-10"
                         onShopClick={handleShopClick}
                     />
                 )}
             </main>
+            <Footer />
         </div>
     );
 }

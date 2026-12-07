@@ -46,11 +46,13 @@ export default function Header() {
     const [authOpen, setAuthOpen] = useState(false);
     const [cartOpen, setCartOpen] = useState(false);
     const [wishOpen, setWishOpen] = useState(false);
+    const [allOptionsOpen, setAllOptionsOpen] = useState(false);
+
     const authWrapperRef = useRef<HTMLDivElement>(null);
     const cartWrapperRef = useRef<HTMLDivElement>(null);
     const wishWrapperRef = useRef<HTMLDivElement>(null);
+
     const { auth, cart, wish, cate } = usePage<HeaderProps>().props;
-    console.log(cate);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -75,28 +77,29 @@ export default function Header() {
 
     return (
         <header className="w-full shadow-xs">
-            <div className="relative flex w-full items-center justify-between px-4 sm:px-8 lg:px-[100px] xl:px-[140px] py-3.5 border-b border-slate-200 bg-white">
+            <div className="relative flex w-full items-center justify-between border-b border-slate-200 bg-white px-4 py-3.5 sm:px-8 lg:px-[100px] xl:px-[140px]">
                 <LogoText
                     logoSrc="/images/logo vektor.svg"
                     onClick={() => router.visit("/")}
                 />
 
-                <div className="hidden lg:flex flex-1 justify-center px-4 xl:px-8">
+                <div className="hidden flex-1 justify-center px-4 lg:flex xl:px-8">
                     <SearchBar className="w-full max-w-md xl:max-w-lg" />
                 </div>
 
-                <div className="inline-flex gap-3 sm:gap-4 items-center shrink-0">
+                <div className="inline-flex shrink-0 items-center gap-3 sm:gap-4">
                     <div
                         ref={wishWrapperRef}
-                        className="relative inline-flex items-center shrink-0"
+                        className="relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={wish.length > 0 ? `Lista zelja (${wish.length})` : "Lista zelja"}
-                            className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-slate-300 shadow-xs transition-all duration-200"
+                            className="border border-slate-200 bg-slate-50 text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 hover:text-blue-700"
                             iconSrc="/images/icons/heart.png"
                             onClick={() => {
                                 setAuthOpen(false);
                                 setCartOpen(false);
+                                setAllOptionsOpen(false);
                                 setWishOpen((prev) => !prev);
                             }}
                         />
@@ -107,18 +110,18 @@ export default function Header() {
                         )}
                     </div>
 
-                    {/* Wrapper vezuje LogSingDiv tačno za Account dugme */}
                     <div
                         ref={authWrapperRef}
-                        className="relative inline-flex items-center shrink-0"
+                        className="relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={auth.user ? auth.user.first_name : "Account"}
-                            className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-slate-300 shadow-xs transition-all duration-200"
+                            className="border border-slate-200 bg-slate-50 text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 hover:text-blue-700"
                             iconSrc="/images/icons/user.png"
                             onClick={() => {
                                 setCartOpen(false);
                                 setWishOpen(false);
+                                setAllOptionsOpen(false);
                                 setAuthOpen((prev) => !prev);
                             }}
                         />
@@ -129,10 +132,9 @@ export default function Header() {
                         />
                     </div>
 
-                    {/* Wrapper vezuje CartDiv tačno za Korpa dugme */}
                     <div
                         ref={cartWrapperRef}
-                        className="relative inline-flex items-center shrink-0"
+                        className="relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={cart.length > 0 ? `Korpa (${cart.length})` : "Korpa"}
@@ -140,9 +142,10 @@ export default function Header() {
                             onClick={() => {
                                 setWishOpen(false);
                                 setAuthOpen(false);
+                                setAllOptionsOpen(false);
                                 setCartOpen((prev) => !prev);
                             }}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold border border-blue-600 shadow-sm hover:shadow-md transition-all duration-200"
+                            className="border border-blue-600 bg-blue-600 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
                             iconClassName="brightness-0 invert"
                         />
                         {cartOpen && (
@@ -156,6 +159,13 @@ export default function Header() {
 
             <HeaderBottom
                 cate={cate}
+                allOptionsOpen={allOptionsOpen}
+                setAllOptionsOpen={setAllOptionsOpen}
+                onOpenMenu={() => {
+                    setAuthOpen(false);
+                    setCartOpen(false);
+                    setWishOpen(false);
+                }}
             />
         </header>
     );

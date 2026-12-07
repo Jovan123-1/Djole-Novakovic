@@ -64,6 +64,8 @@ class HandleInertiaRequests extends Middleware
                 : [],
             'cate' => fn() => ($userId || $gostId) ?
                 Kategorija::take(10)->get() : [],
+            'subcate' => fn() => ($userId || $gostId) ?
+                Kategorija::skip(10)->take(100)->get() : [],
         ];
     }
 }
