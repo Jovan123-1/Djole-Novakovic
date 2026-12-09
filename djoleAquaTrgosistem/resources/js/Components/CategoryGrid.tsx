@@ -15,14 +15,14 @@ interface CategoryGridProps {
     CategoryClick?: (category: Kategorija) => void;
 }
 
-export default function CategoryGrid({ categories = [], className, CategoryClick }: CategoryGridProps) {
+export default function CategoryGrid({ categories = [], className = "", CategoryClick }: CategoryGridProps) {
     return (
-        <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 ${className}`}>
+        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 ${className}`}>
             {categories.map((kategorija) => (
                 kategorija.is_active && (
                     <div
                         key={kategorija.id}
-                        className="group relative flex min-h-[180px] cursor-pointer items-end justify-between overflow-hidden rounded-2xl bg-slate-200/80 p-4 transition-all duration-200 hover:bg-slate-200 hover:shadow-sm"
+                        className="group relative flex min-h-[140px] cursor-pointer items-end justify-between overflow-hidden rounded-2xl bg-slate-200/80 p-3 transition-all duration-200 hover:bg-slate-200 hover:shadow-sm sm:min-h-[180px] sm:p-4"
                         onClick={() => CategoryClick?.(kategorija)}
                     >
                         <img
@@ -34,7 +34,7 @@ export default function CategoryGrid({ categories = [], className, CategoryClick
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
 
                         <div className="relative z-10 flex w-full items-end justify-between gap-2">
-                            <span className="text-sm font-extrabold uppercase leading-tight tracking-wide text-white">
+                            <span className="text-xs font-extrabold uppercase leading-tight tracking-wide text-white sm:text-sm">
                                 {kategorija.name}
                             </span>
 

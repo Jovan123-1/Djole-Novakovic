@@ -9,7 +9,7 @@ export default function SearchBar({ className = " " }: ISearchBar) {
         <form
             method="post"
             onSubmit={(e) => e.preventDefault()}
-            className={`${className} flex w-full max-w-xl items-center rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 transition-all duration-200 focus-within:border-blue-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100 shadow-xs`}
+            className={`flex w-full max-w-xl items-center rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 transition-all duration-200 focus-within:border-blue-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100 shadow-xs ${className}`}
         >
             <input
                 type="text"

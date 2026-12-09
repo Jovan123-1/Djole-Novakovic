@@ -1,37 +1,36 @@
 import React from "react";
 import IconButton from "@/Components/iconButtons";
-import { useForm } from "@inertiajs/react";
-import { router } from "@inertiajs/react";
+import { useForm, router } from "@inertiajs/react";
 
-export default () => {
+export default function Login() {
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
-        remember: false
-    })
+        remember: false,
+    });
 
     const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault()
-        post('/login')
-    }
+        e.preventDefault();
+        post('/login');
+    };
 
     const visitClick = () => {
-        router.visit('/register')
-    }
+        router.visit('/register');
+    };
 
     const errorMessage = errors.email || errors.password || Object.values(errors)[0];
 
     return (
-        <div className="min-h-screen w-full bg-slate-100 bg-repeat bg-[length:120px_auto] flex items-center justify-center p-4 sm:p-8">
-            <div className="w-full max-w-5xl min-h-[520px] rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
-                <div className="w-full md:w-1/2 bg-white flex items-center justify-center p-10 sm:p-14 border-b md:border-b-0 md:border-r border-slate-100">
+        <div className="min-h-screen w-full bg-slate-100 bg-repeat bg-[length:120px_auto] flex items-center justify-center p-3 sm:p-6 md:p-8">
+            <div className="w-full max-w-5xl md:min-h-[520px] rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                <div className="w-full md:w-1/2 bg-white flex items-center justify-center p-6 sm:p-10 md:p-14 border-b md:border-b-0 md:border-r border-slate-100">
                     <img
                         src="/images/logo vektor.svg"
-                        alt="Logo Aqua Trgostistem"
-                        className="w-44 h-44 sm:w-56 sm:h-56 object-contain"
+                        alt="Logo Aqua Trgosistem"
+                        className="w-28 h-28 sm:w-40 sm:h-40 md:w-52 md:h-52 object-contain"
                     />
                 </div>
-                <div className="w-full md:w-1/2 bg-white p-8 sm:p-12 lg:p-14 flex flex-col justify-center gap-5">
+                <div className="w-full md:w-1/2 bg-white p-5 sm:p-8 md:p-10 lg:p-14 flex flex-col justify-center gap-4 sm:gap-5">
                     <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
                         {Object.keys(errors).length > 0 && (
                             <div
@@ -80,8 +79,9 @@ export default () => {
                         <div className="flex justify-end">
                             <IconButton
                                 text="Zaboravili ste lozinku"
+                                onClick={() => router.visit('/forgot-password')}
                                 className="text-slate-500 hover:text-blue-600 hover:bg-slate-50 px-2 py-1"
-                            ></IconButton>
+                            />
                         </div>
                         <button
                             type="submit"
@@ -101,5 +101,5 @@ export default () => {
                 </div>
             </div>
         </div>
-    )
+    );
 }

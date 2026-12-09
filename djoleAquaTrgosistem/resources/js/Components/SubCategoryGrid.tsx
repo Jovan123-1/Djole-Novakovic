@@ -26,20 +26,20 @@ export default function SubCategoryGrid({
 
     return (
         <div className={`w-full ${className}`}>
-            <div className="flex items-center gap-4 mb-4">
+            <div className="mb-4 flex flex-wrap items-center gap-3 sm:gap-4">
                 <button
                     type="button"
                     onClick={onBack}
-                    className="px-3 py-1.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 shadow-sm hover:shadow-md duration-200 transition-colors cursor-pointer rounded-xl"
+                    className="cursor-pointer rounded-xl border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-200 hover:bg-blue-700 hover:shadow-md sm:text-sm"
                 >
                     Nazad
                 </button>
-                <h2 className="text-xl font-bold text-gray-800">{categoryName}</h2>
+                <h2 className="text-lg font-bold text-gray-800 sm:text-xl">{categoryName}</h2>
             </div>
 
             <CategoryGrid
                 categories={filteredCategories}
-                className="grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"
+                className=""
                 CategoryClick={onShopClick}
             />
         </div>

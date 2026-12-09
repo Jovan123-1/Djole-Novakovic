@@ -13,14 +13,14 @@ export default function Footer() {
     const topCategories = cate.slice(0, 6);
 
     return (
-        <footer className="mt-16 w-full border-t border-slate-800 bg-slate-900 text-slate-300">
-            <div className="px-4 py-12 sm:px-8 lg:px-[100px] xl:px-[140px]">
-                <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+        <footer className="mt-10 sm:mt-16 w-full border-t border-slate-800 bg-slate-900 text-slate-300">
+            <div className="px-3 py-10 sm:px-6 sm:py-12 lg:px-12 xl:px-[100px] 2xl:px-[140px]">
+                <div className="grid grid-cols-1 gap-8 sm:gap-10 md:grid-cols-2 lg:grid-cols-12">
                     {/* Brend i opis */}
                     <div className="lg:col-span-4 flex flex-col items-start gap-4">
                         <div
                             onClick={() => router.visit("/")}
-                            className="inline-flex cursor-pointer items-center rounded-xl border border-slate-800 bg-slate-800/60 px-3.5 py-2 transition-colors hover:border-slate-700 hover:bg-slate-800 [&_h1]:text-white [&_span]:text-white [&_p]:text-slate-400"
+                            className="inline-flex max-w-full cursor-pointer items-center overflow-hidden rounded-xl border border-slate-800 bg-slate-800/60 px-3 py-2 sm:px-3.5 transition-colors hover:border-slate-700 hover:bg-slate-800 [&_h1]:text-white [&_span]:text-white [&_p]:text-slate-400"
                         >
                             <LogoText logoSrc="/images/logo vektor.svg" />
                         </div>
@@ -164,8 +164,8 @@ export default function Footer() {
             </div>
 
             {/* Donja traka */}
-            <div className="border-t border-slate-800 bg-slate-950/70 px-4 py-4 sm:px-8 lg:px-[100px] xl:px-[140px]">
-                <div className="flex flex-col items-center justify-between gap-2 text-xs text-slate-400 sm:flex-row">
+            <div className="border-t border-slate-800 bg-slate-950/70 px-3 py-4 sm:px-6 lg:px-12 xl:px-[100px] 2xl:px-[140px]">
+                <div className="flex flex-col items-center justify-between gap-2 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
                     <p>
                         © {new Date().getFullYear()} Aqua Trgosistem Gvožđara. Sva prava zadržana.
                     </p>

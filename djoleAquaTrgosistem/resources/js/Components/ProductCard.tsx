@@ -65,11 +65,11 @@ export default function ProductCard({
     return (
         <div
             onClick={() => onSelect?.(product)}
-            className={`group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md ${onSelect ? "cursor-pointer" : ""
+            className={`group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md ${onSelect ? "cursor-pointer" : ""
                 } ${className}`}
         >
             <div>
-                <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3">
+                <div className="relative flex h-40 sm:h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3">
                     <img
                         src={imageSrc}
                         alt={product.name}
@@ -128,7 +128,7 @@ export default function ProductCard({
                 )}
             </div>
 
-            <div className="mt-4 flex items-end justify-between gap-2 border-t border-slate-100 pt-3">
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3">
                 <div>
                     <span className="block text-[11px] font-medium text-slate-400">
                         Cena
@@ -176,7 +176,7 @@ export default function ProductCard({
                     <IconButton
                         iconSrc="/images/icons/shopping-cart.png"
                         iconClassName="brightness-0 invert"
-                        className="w-[92px] shrink-0 justify-center border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
+                        className="min-w-[84px] sm:w-[92px] shrink-0 justify-center border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md"
                         text={cartClicked ? "Kupi" : "Korpa"}
                         onClick={() => {
                             cartClicked ? onBuy(product) : onClickCart();

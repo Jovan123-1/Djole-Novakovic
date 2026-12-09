@@ -17,7 +17,7 @@ export default function HeaderAllOptions({ onClose }: HeaderAllOptionsProps) {
     const { cate = [], subcate = [] } = usePage<AllOptionsProps>().props;
 
     return (
-        <div className="flex w-72 sm:w-80 flex-col rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xl ring-1 ring-slate-900/5">
+        <div className="flex w-full sm:w-80 flex-col rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xl ring-1 ring-slate-900/5">
             <div className="mb-1.5 border-b border-slate-100 px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Sve kategorije
             </div>

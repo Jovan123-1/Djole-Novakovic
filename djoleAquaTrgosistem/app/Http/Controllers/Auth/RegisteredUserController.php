@@ -51,12 +51,10 @@ class RegisteredUserController extends Controller
             'is_active' => 1,
         ]);
 
+        event(new Registered($korisnik));
+
         Auth::login($korisnik);
 
-        if ($korisnik->user_type === 'pravno_lice') {
-            return redirect()->route('firma.create');
-        }
-
-        return redirect(route('home', absolute: false));
+        return redirect(route('verification.notice', absolute: false));
     }
 }

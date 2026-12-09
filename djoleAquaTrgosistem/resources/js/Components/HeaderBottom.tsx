@@ -60,8 +60,12 @@ export default function HeaderBottom({
     };
 
     return (
-        <div className="flex w-full items-center gap-3 border-b border-slate-700/80 bg-slate-800 px-4 py-2 shadow-xs sm:px-8 lg:px-[100px] xl:px-[140px]">
-            <div ref={allOptionsWrapperRef} className="relative shrink-0">
+        <div
+            className={`relative flex w-full items-center gap-2 sm:gap-3 border-b border-slate-700/80 bg-slate-800 px-3 py-2 shadow-xs sm:px-6 lg:px-12 xl:px-[100px] 2xl:px-[140px] ${
+                allOptionsOpen ? "z-50" : "z-30"
+            }`}
+        >
+            <div ref={allOptionsWrapperRef} className="sm:relative shrink-0">
                 <IconButton
                     text="SVE OPCIJE"
                     iconSrc="/images/icons/menus.png"
@@ -69,7 +73,7 @@ export default function HeaderBottom({
                         onOpenMenu?.();
                         setAllOptionsOpen((prev) => !prev);
                     }}
-                    className={`shrink-0 rounded-lg border-none px-3.5 py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-all duration-200 active:scale-95 ${allOptionsOpen
+                    className={`shrink-0 rounded-lg border-none px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-all duration-200 active:scale-95 ${allOptionsOpen
                         ? "bg-blue-500 ring-2 ring-blue-300/40"
                         : "bg-blue-600 hover:bg-blue-500 hover:shadow"
                         }`}
@@ -77,7 +81,7 @@ export default function HeaderBottom({
                 />
 
                 {allOptionsOpen && (
-                    <div className="absolute left-0 top-full z-50 mt-2.5">
+                    <div className="absolute left-3 right-3 top-full z-50 mt-2 sm:left-0 sm:right-auto sm:mt-2.5">
                         <HeaderAllOptions onClose={() => setAllOptionsOpen(false)} />
                     </div>
                 )}

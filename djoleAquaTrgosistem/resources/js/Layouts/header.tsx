@@ -75,25 +75,42 @@ export default function Header() {
         };
     }, []);
 
+    const anyDropdownOpen = authOpen || cartOpen || wishOpen || allOptionsOpen;
+
     return (
-        <header className="w-full shadow-xs">
-            <div className="relative flex w-full items-center justify-between border-b border-slate-200 bg-white px-4 py-3.5 sm:px-8 lg:px-[100px] xl:px-[140px]">
+        <header className="relative w-full shadow-xs">
+            {anyDropdownOpen && (
+                <div
+                    aria-hidden="true"
+                    onClick={() => {
+                        setAuthOpen(false);
+                        setCartOpen(false);
+                        setWishOpen(false);
+                        setAllOptionsOpen(false);
+                    }}
+                    className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] sm:hidden"
+                />
+            )}
+
+            <div className="relative z-50 flex w-full items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3 sm:px-6 lg:px-12 xl:px-[100px] 2xl:px-[140px]">
                 <LogoText
                     logoSrc="/images/logo vektor.svg"
                     onClick={() => router.visit("/")}
                 />
 
-                <div className="hidden flex-1 justify-center px-4 lg:flex xl:px-8">
-                    <SearchBar className="w-full max-w-md xl:max-w-lg" />
+                <div className="hidden flex-1 justify-center px-3 lg:flex xl:px-8">
+                    <SearchBar className="w-full max-w-sm xl:max-w-lg" />
                 </div>
 
-                <div className="inline-flex shrink-0 items-center gap-3 sm:gap-4">
+                <div className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
                     <div
                         ref={wishWrapperRef}
-                        className="relative inline-flex shrink-0 items-center"
+                        className="md:relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={wish.length > 0 ? `Lista zelja (${wish.length})` : "Lista zelja"}
+                            hideTextOnMobile
+                            badgeCount={wish.length}
                             className="border border-slate-200 bg-slate-50 text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 hover:text-blue-700"
                             iconSrc="/images/icons/heart.png"
                             onClick={() => {
@@ -104,7 +121,7 @@ export default function Header() {
                             }}
                         />
                         {wishOpen && (
-                            <div className="absolute left-1/2 top-full z-50 mt-2.5 -translate-x-1/2">
+                            <div className="absolute left-3 right-3 top-full z-50 mt-2 sm:left-auto sm:right-6 sm:w-96 sm:mt-2.5 md:left-1/2 md:right-auto md:w-auto md:-translate-x-1/2">
                                 <Wish wishList={wish} />
                             </div>
                         )}
@@ -112,10 +129,11 @@ export default function Header() {
 
                     <div
                         ref={authWrapperRef}
-                        className="relative inline-flex shrink-0 items-center"
+                        className="md:relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={auth.user ? auth.user.first_name : "Account"}
+                            hideTextOnMobile
                             className="border border-slate-200 bg-slate-50 text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 hover:text-blue-700"
                             iconSrc="/images/icons/user.png"
                             onClick={() => {
@@ -134,10 +152,13 @@ export default function Header() {
 
                     <div
                         ref={cartWrapperRef}
-                        className="relative inline-flex shrink-0 items-center"
+                        className="md:relative inline-flex shrink-0 items-center"
                     >
                         <IconButton
                             text={cart.length > 0 ? `Korpa (${cart.length})` : "Korpa"}
+                            hideTextOnMobile
+                            badgeCount={cart.length}
+                            badgeClassName="border border-blue-600 bg-white text-blue-600"
                             iconSrc="/images/icons/shopping-cart.png"
                             onClick={() => {
                                 setWishOpen(false);
@@ -149,12 +170,16 @@ export default function Header() {
                             iconClassName="brightness-0 invert"
                         />
                         {cartOpen && (
-                            <div className="absolute right-0 top-full z-50 mt-2.5">
+                            <div className="absolute left-3 right-3 top-full z-50 mt-2 sm:left-auto sm:right-6 sm:w-96 sm:mt-2.5 md:right-0 md:w-auto">
                                 <CartDiv CartProducts={cart} />
                             </div>
                         )}
                     </div>
                 </div>
+            </div>
+
+            <div className="relative z-40 border-b border-slate-200 bg-white px-3 py-2.5 sm:px-6 lg:hidden">
+                <SearchBar className="mx-auto w-full max-w-2xl" />
             </div>
 
             <HeaderBottom

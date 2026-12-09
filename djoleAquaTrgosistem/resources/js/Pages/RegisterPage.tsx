@@ -2,7 +2,7 @@ import React from "react";
 import IconButton from "@/Components/iconButtons";
 import { router, useForm } from "@inertiajs/react";
 
-export default () => {
+export default function Register() {
     const { data, setData, post, processing, errors } = useForm({
         first_name: "",
         last_name: "",
@@ -21,19 +21,21 @@ export default () => {
     const errorMessage = Object.values(errors)[0];
 
     return (
-        <div className="min-h-screen w-full bg-slate-100 bg-repeat bg-[length:120px_auto] flex items-center justify-center p-4 sm:p-8">
-            <div className="w-full max-w-6xl min-h-[580px] rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
-                <div className="w-full md:w-5/12 bg-white flex items-center justify-center p-10 sm:p-14 border-b md:border-b-0 md:border-r border-slate-100">
+        <div className="min-h-screen w-full bg-slate-100 bg-repeat bg-[length:120px_auto] flex items-center justify-center p-3 sm:p-6 md:p-8">
+            <div className="w-full max-w-6xl md:min-h-[580px] rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                {/* Leva strana - Logo */}
+                <div className="w-full md:w-5/12 bg-white flex items-center justify-center p-6 sm:p-10 md:p-12 border-b md:border-b-0 md:border-r border-slate-100">
                     <img
                         src="/images/logo vektor.svg"
                         alt="Logo Aqua Trgosistem"
-                        className="w-44 h-44 sm:w-56 sm:h-56 object-contain"
+                        className="w-28 h-28 sm:w-40 sm:h-40 md:w-52 md:h-52 object-contain"
                     />
                 </div>
 
-                <div className="w-full md:w-7/12 bg-white p-8 sm:p-10 lg:p-12 flex flex-col justify-center gap-5">
+                {/* Desna strana - Forma */}
+                <div className="w-full md:w-7/12 bg-white p-5 sm:p-8 lg:p-12 flex flex-col justify-center gap-4 sm:gap-5">
                     <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
-                        {Object.keys(errors).length > 0 && (
+                        {errorMessage && (
                             <div
                                 role="alert"
                                 className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 shadow-xs"
@@ -58,8 +60,8 @@ export default () => {
                                 type="button"
                                 onClick={() => setData("user_type", "fizicko_lice")}
                                 className={`cursor-pointer rounded-lg py-2 text-xs sm:text-sm font-semibold transition-all duration-200 ${data.user_type === "fizicko_lice"
-                                        ? "bg-blue-600 text-white shadow-xs"
-                                        : "text-slate-600 hover:text-blue-700"
+                                    ? "bg-blue-600 text-white shadow-xs"
+                                    : "text-slate-600 hover:text-blue-700"
                                     }`}
                             >
                                 Fizičko lice
@@ -68,8 +70,8 @@ export default () => {
                                 type="button"
                                 onClick={() => setData("user_type", "pravno_lice")}
                                 className={`cursor-pointer rounded-lg py-2 text-xs sm:text-sm font-semibold transition-all duration-200 ${data.user_type === "pravno_lice"
-                                        ? "bg-blue-600 text-white shadow-xs"
-                                        : "text-slate-600 hover:text-blue-700"
+                                    ? "bg-blue-600 text-white shadow-xs"
+                                    : "text-slate-600 hover:text-blue-700"
                                     }`}
                             >
                                 Pravno lice (B2B)
@@ -153,7 +155,7 @@ export default () => {
                             disabled={processing}
                             className="w-full cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-blue-700 active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-60 mt-1"
                         >
-                            Registruj se
+                            {processing ? "Registracija u toku..." : "Registruj se"}
                         </button>
                     </form>
 
@@ -168,4 +170,4 @@ export default () => {
             </div>
         </div>
     );
-};
+}

@@ -19,6 +19,7 @@ class ObavezniPodaciOFirmi
 
         if (
             $user &&
+            $user->hasVerifiedEmail() &&
             $user->user_type === 'pravno_lice' &&
             !$user->podaciOFirmi()->exists() &&
             !$request->routeIs('firma.*', 'logout')

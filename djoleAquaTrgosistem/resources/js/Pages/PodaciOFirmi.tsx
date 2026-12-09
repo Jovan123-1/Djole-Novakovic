@@ -23,12 +23,12 @@ export default () => {
     };
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 sm:px-6">
-            <div className="mb-6">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-3 py-6 sm:px-6 sm:py-10">
+            <div className="mb-5 sm:mb-6 max-w-full">
                 <LogoText logoSrc="/images/logo vektor.svg" />
             </div>
 
-            <div className="w-full max-w-lg rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xl ring-1 ring-slate-900/5 sm:p-8">
+            <div className="w-full max-w-lg rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xl ring-1 ring-slate-900/5 sm:p-8">
                 <div className="mb-6 border-b border-slate-100 pb-4">
                     <span className="inline-flex items-center rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                         B2B Registracija

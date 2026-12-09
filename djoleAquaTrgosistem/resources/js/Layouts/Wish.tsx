@@ -8,10 +8,10 @@ interface WishProps {
 
 export default ({ wishList }: WishProps) => {
     return (
-        <div className="flex w-80 sm:w-96 flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xl ring-1 ring-slate-900/5">
-            <div className="flex h-72 flex-col gap-2.5 overflow-y-auto pr-1.5 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100/80 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-blue-500">
+        <div className="flex w-full sm:w-96 flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xl ring-1 ring-slate-900/5">
+            <div className="flex max-h-[60vh] sm:h-72 flex-col gap-2.5 overflow-y-auto pr-1.5 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100/80 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-blue-500">
                 {wishList.length === 0 ? (
-                    <div className="flex h-full items-center justify-center">
+                    <div className="flex h-full items-center justify-center py-8 sm:py-0">
                         <p className="text-center text-xs font-medium text-slate-400">
                             Lista želja je trenutno prazna
                         </p>

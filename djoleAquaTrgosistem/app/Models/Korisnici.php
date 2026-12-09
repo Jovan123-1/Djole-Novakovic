@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-
-class Korisnici extends Authenticatable
+use Illuminate\Notifications\Notifiable;
+class Korisnici extends Authenticatable implements MustVerifyEmail
 {
+    use Notifiable;
     protected $table = 'korisnici';
 
     public $timestamps = false;
@@ -46,4 +48,12 @@ class Korisnici extends Authenticatable
     {
         return $this->hasOne(PodaciOFirmi::class, 'user_id');
     }
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+        ];
+    }
+
 }

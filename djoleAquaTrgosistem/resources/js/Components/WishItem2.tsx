@@ -27,8 +27,8 @@ export default ({ wishItem }: WishItemProps) => {
     const imageSrc = product.image_url || "/images/placeholder-product.png";
 
     return (
-        <div className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-1.5">
+        <div className="group flex items-center gap-2.5 sm:gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-2.5 sm:p-3 shadow-sm transition-all duration-200 hover:border-blue-500/40 hover:shadow-md">
+            <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-1.5">
                 <img
                     src={imageSrc}
                     alt={product.name}
@@ -36,10 +36,10 @@ export default ({ wishItem }: WishItemProps) => {
                 />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h4 className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-600">
+                <h4 className="line-clamp-2 text-xs sm:text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-600">
                     {product.name}
                 </h4>
-                <h4 className="text-sm font-extrabold text-blue-600">
+                <h4 className="text-xs sm:text-sm font-extrabold text-blue-600">
                     {Number(product.price).toLocaleString("sr-RS")} RSD
                 </h4>
             </div>
@@ -48,7 +48,7 @@ export default ({ wishItem }: WishItemProps) => {
                     text="Ukloni"
                     onClick={deleteItem}
                     iconSrc="/images/icons/trash.png"
-                    className="shrink-0 gap-1.5 border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-600 shadow-xs transition-all duration-200 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95"
+                    className="shrink-0 gap-1 border border-slate-200 bg-slate-50 px-2 sm:px-2.5 py-1.5 text-slate-600 shadow-xs transition-all duration-200 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95"
                 />
             </div>
         </div>

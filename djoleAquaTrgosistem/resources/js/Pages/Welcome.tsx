@@ -46,13 +46,13 @@ export default function Welcome() {
     return (
         <div className="flex min-h-screen flex-col bg-slate-50/70 text-slate-800 antialiased">
             <Header />
-            <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:px-[100px] xl:px-[140px]">
+            <main className="w-full flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-12 xl:px-[100px] 2xl:px-[140px]">
                 <Baner />
                 {!selectedCategory && (
                     <CategoryGrid
                         CategoryClick={handlerClick}
                         categories={cate}
-                        className="mt-10"
+                        className="mt-6 sm:mt-10"
                     />
                 )}
                 {selectedCategory && (
@@ -61,7 +61,7 @@ export default function Welcome() {
                         categoryName={selectedCategory.name}
                         onBack={handleBack}
                         subcategories={subcate}
-                        className="mt-10"
+                        className="mt-6 sm:mt-10"
                         onShopClick={handleShopClick}
                     />
                 )}
