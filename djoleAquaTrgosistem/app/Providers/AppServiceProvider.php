@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,12 +30,19 @@ class AppServiceProvider extends ServiceProvider
 
             return (new MailMessage)
                 ->subject('Resetovanje lozinke - Aqua Trgosistem')
-                ->greeting('Zdravo ' . ($notifiable->first_name ?? '') . '!')
-                ->line('Primili smo zahtev za resetovanje lozinke za vaš Aqua Trgosistem nalog.')
-                ->action('Postavi novu lozinku', $url)
-                ->line('Ovaj link za resetovanje lozinke ističe za 60 minuta.')
-                ->line('Ako niste zatražili promenu lozinke, slobodno ignorišite ovu poruku.')
-                ->salutation("Srdačan pozdrav,\nAqua Trgosistem tim");
+                ->view('emails.reset-password', [
+                    'url' => $url,
+                    'user' => $notifiable,
+                ]);
+        });
+
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
+            return (new MailMessage)
+                ->subject('Potvrda email adrese - Aqua Trgosistem')
+                ->view('emails.verifi-email', [
+                    'url' => $url,
+                    'user' => $notifiable,
+                ]);
         });
     }
 }

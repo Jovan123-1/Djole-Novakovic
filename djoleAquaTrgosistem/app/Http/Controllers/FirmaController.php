@@ -17,7 +17,7 @@ class FirmaController extends Controller
             return redirect()->route('home');
         }
 
-        return Inertia::render('PodaciOFirmi');
+        return Inertia::render('Account/PodaciOFirmi');
     }
 
     public function store(Request $request)

@@ -1,8 +1,8 @@
 import React from "react";
 import { router, usePage } from "@inertiajs/react";
 import { PageProps } from "@inertiajs/core";
-import LogoText from "@/Components/logoText";
-import { Kategorija } from "@/Components/CategoryGrid";
+import LogoText from "@/Components/UI/LogoText";
+import { Kategorija } from "@/types/models";
 
 type FooterPageProps = PageProps & {
     cate?: Kategorija[];

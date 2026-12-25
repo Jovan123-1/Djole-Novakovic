@@ -21,7 +21,7 @@ class Korpa extends Model
         'user_id' => 'integer',
         'gost_id' => 'integer',
         'product_id' => 'integer',
-        'quantity' => 'integer',
+        'quantity' => 'float',
     ];
 
     public function product(): BelongsTo

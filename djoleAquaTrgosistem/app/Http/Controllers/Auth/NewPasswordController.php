@@ -21,7 +21,7 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): Response
     {
-        return Inertia::render('ResetPassword', [
+        return Inertia::render('Auth/ResetPassword', [
             'email' => $request->email,
             'token' => $request->route('token'),
         ]);
@@ -46,10 +46,29 @@ class NewPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user) use ($request) {
+                if (Hash::check($request->password, $user->password_hash)) {
+                    throw ValidationException::withMessages([
+                        'password' => 'Nova lozinka ne sme biti ista kao trenutna.',
+                    ]);
+                }
+
                 $user->forceFill([
                     'password_hash' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
+
+                $stareLozinke = $user->istorijaLozinki()
+                    ->latest('id')
+                    ->take(5)
+                    ->get();
+
+                foreach ($stareLozinke as $stara) {
+                    if (Hash::check($request->password, $stara->lozinka)) {
+                        throw ValidationException::withMessages([
+                            'password' => 'Ovu lozinku ste već koristili ranije.',
+                        ]);
+                    }
+                }
 
                 event(new PasswordReset($user));
             }

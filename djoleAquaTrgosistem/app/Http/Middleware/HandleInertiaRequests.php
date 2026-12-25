@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Kategorija;
 use App\Models\Korpa;
+use App\Models\Adrese;
 use App\Models\ListaZelja;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'guest' => $userId ? null : $gost?->makeHidden('guest_token'),
             ],
             'cart' => fn() => ($userId || $gostId)
-                ? Korpa::with('product')
+                ? Korpa::with(['product.jedinicaMere', 'product.proizvodjac'])
                     ->when($userId, fn($q) => $q->where('user_id', $userId))
                     ->when(!$userId && $gostId, fn($q) => $q->where('gost_id', $gostId))
                     ->get()
@@ -53,7 +54,7 @@ class HandleInertiaRequests extends Middleware
                     ->toArray()
                 : [],
             'wish' => fn() => ($userId || $gostId)
-                ? ListaZelja::with('product')
+                ? ListaZelja::with(['product.jedinicaMere', 'product.proizvodjac'])
                     ->when($userId, fn($q) => $q->where('user_id', $userId))
                     ->when(!$userId && $gostId, fn($q) => $q->where('gost_id', $gostId))
                     ->get()
@@ -66,6 +67,8 @@ class HandleInertiaRequests extends Middleware
                 Kategorija::take(10)->get() : [],
             'subcate' => fn() => ($userId || $gostId) ?
                 Kategorija::skip(10)->take(100)->get() : [],
+            'adresa' => fn() => ($userId) ?
+                Adrese::where('user_id', $userId)->get() : [],
         ];
     }
 }

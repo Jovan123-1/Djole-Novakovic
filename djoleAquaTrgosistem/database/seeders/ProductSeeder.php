@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ProductSeeder extends Seeder
 {
@@ -663,6 +664,10 @@ class ProductSeeder extends Seeder
 
         foreach (array_chunk($rowsToInsert, 100) as $chunk) {
             DB::table('proizvodi')->insert($chunk);
+        }
+
+        if (Schema::hasTable('jedinica_mere')) {
+            $this->call(PosSyncSeeder::class);
         }
     }
 }

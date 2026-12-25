@@ -21,7 +21,7 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('RegisterPage');
+        return Inertia::render('Auth/RegisterPage');
     }
 
     /**
