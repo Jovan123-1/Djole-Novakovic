@@ -1,18 +1,29 @@
 import React, { useState } from "react";
-import { ProductProps } from "@/types/models";
+import { ProductProps, FilterOptions, ActiveFilters } from "@/types/models";
 import IconButton from "@/Components/UI/IconButton";
 import ProductsGrid from "./ProductsGrid";
+import ProductFilters from "./ProductFilters";
 import { router } from "@inertiajs/react";
 
-export default ({ subcategory, products }: ProductProps) => {
+interface ProductMainProps extends ProductProps {
+    filterOptions: FilterOptions;
+    activeFilters: ActiveFilters;
+}
+
+export default ({
+    subcategory,
+    products,
+    filterOptions,
+    activeFilters,
+}: ProductMainProps) => {
     const [filtersOpen, setFiltersOpen] = useState(false);
-    // Uključi kada budu dodati filteri unutar <aside> panela
-    const hasFilters = false;
 
     const OnClick = () => {
         if (window.history.length > 1) {
             window.history.back();
-        } else { router.visit('/') }
+        } else {
+            router.visit("/");
+        }
     };
 
     return (
@@ -30,26 +41,32 @@ export default ({ subcategory, products }: ProductProps) => {
                         </h1>
                     </div>
 
-                    {hasFilters && (
-                        <IconButton
-                            text={filtersOpen ? "Sakrij filtere" : "Filteri"}
-                            iconSrc="/images/icons/menus.png"
-                            onClick={() => setFiltersOpen((prev) => !prev)}
-                            className="lg:hidden shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition-all duration-200 hover:bg-slate-100 hover:text-blue-700"
-                        />
-                    )}
+                    <IconButton
+                        text={filtersOpen ? "Sakrij filtere" : "Filteri"}
+                        iconSrc="/images/icons/menus.png"
+                        onClick={() => setFiltersOpen((prev) => !prev)}
+                        className="lg:hidden shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition-all duration-200 hover:bg-slate-100 hover:text-blue-700"
+                    />
                 </div>
 
                 <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-start">
-                    {hasFilters && (
-                        <aside
-                            className={`${filtersOpen ? "block" : "hidden"
-                                } w-full shrink-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:block lg:w-64 xl:w-72`}
+                    <aside
+                        className={`${filtersOpen ? "block" : "hidden"
+                            } w-full shrink-0 lg:block lg:w-64 xl:w-72`}
+                    >
+                        <ProductFilters
+                            isb2b={false}
+                            slug={subcategory?.slug ?? ""}
+                            options={filterOptions}
+                            initialFilters={activeFilters}
                         />
-                    )}
+                    </aside>
 
                     <div className="min-w-0 flex-1">
-                        <ProductsGrid products={products} />
+                        <ProductsGrid
+                            subcategory={subcategory}
+                            products={products}
+                        />
                     </div>
                 </div>
             </div>

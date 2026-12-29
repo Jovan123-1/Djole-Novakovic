@@ -12,6 +12,7 @@ class Adrese extends Model
 
     protected $fillable = [
         'user_id',
+        'gost_id',
         'address_type',
         'recipient_name',
         'street',

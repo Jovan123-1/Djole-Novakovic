@@ -169,6 +169,28 @@ export interface Proizvod {
     istorija_cena?: ArtikalCenaIstorija[];
 }
 
+export interface FilterOptions {
+    proizvodjaci: Proizvodjac[];
+    minCena: number;
+    maxCena: number;
+}
+
+export interface ActiveFilters {
+    q?: string;
+    proizvodjac?: string[];
+    cena_od?: string;
+    cena_do?: string;
+    na_stanju?: boolean | string | number;
+    sort?: string;
+}
+
+export interface ProductFiltersProps {
+    slug: string;
+    isb2b: boolean
+    options: FilterOptions;
+    initialFilters: ActiveFilters;
+}
+
 export interface SlikaProizvoda {
     id: number;
     product_id: number;

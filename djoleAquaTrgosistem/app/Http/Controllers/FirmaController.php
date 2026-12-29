@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\PodaciOFirmi;
+use App\Models\Kategorija;
+use App\Models\Proizvod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Response;
 use Inertia\Inertia;
 
 class FirmaController extends Controller
@@ -50,5 +53,86 @@ class FirmaController extends Controller
         );
 
         return redirect()->route('home');
+    }
+    public function waiting(Request $request): Response
+    {
+        $firma = $request->user()->podaciOFirmi;
+
+        return Inertia::render('Account/FirmaVerificated', [
+            'company_name' => $firma?->company_name,
+            'pib' => $firma?->pib,
+        ]);
+    }
+    public function B2BMain(Request $request): Response
+    {
+        $firma = $request->user()->podaciOFirmi;
+
+        return Inertia::render('Shop/B2B/Main');
+    }
+
+    public function Products(Request $request, string $slug): Response
+    {
+        $subcategory = Kategorija::query()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $baseQuery = Proizvod::query()
+            ->where('category_id', $subcategory->id)
+            ->where('is_active', true);
+
+        $dostupniProizvodjaci = (clone $baseQuery)
+            ->whereNotNull('proizvodjac_id')
+            ->with('proizvodjac')
+            ->get()
+            ->pluck('proizvodjac')
+            ->filter()
+            ->unique('id')
+            ->sortBy('naziv')
+            ->values();
+
+        $opsegCena = (clone $baseQuery)
+            ->selectRaw('MIN(price) as min, MAX(price) as max')
+            ->first();
+
+        $query = (clone $baseQuery)
+            ->with(['jedinicaMere', 'poreskaStopa', 'proizvodjac', 'glavniBarkod']);
+
+
+
+        if ($request->filled('proizvodjac')) {
+            $query->whereIn('proizvodjac_id', (array) $request->input('proizvodjac'));
+        }
+
+        if ($request->filled('cena_od')) {
+            $query->where('price', '>=', (float) $request->input('cena_od'));
+        }
+
+        if ($request->filled('cena_do')) {
+            $query->where('price', '<=', (float) $request->input('cena_do'));
+        }
+
+        if ($request->boolean('na_stanju')) {
+            $query->where('stock_quantity', '>', 0);
+        }
+
+        match ($request->input('sort')) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'newest' => $query->orderBy('id', 'desc'),
+            default => $query->orderBy('name', 'asc'),
+        };
+
+        $proizvodi = $query->get();
+
+        return Inertia::render('Shop/B2B/Products', [
+            'subcategory' => $subcategory,
+            'products' => $proizvodi,
+            'filterOptions' => [
+                'proizvodjaci' => $dostupniProizvodjaci,
+                'minCena' => (float) ($opsegCena->min ?? 0),
+                'maxCena' => (float) ($opsegCena->max ?? 0),
+            ],
+            'activeFilters' => $request->only(['q', 'proizvodjac', 'cena_od', 'cena_do', 'na_stanju', 'sort']),
+        ]);
     }
 }

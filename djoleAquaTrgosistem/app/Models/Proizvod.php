@@ -119,4 +119,5 @@ class Proizvod extends Model
     {
         return $this->hasMany(ArtikalCenaIstorija::class, 'artikal_id');
     }
+
 }

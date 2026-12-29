@@ -4,6 +4,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\FirmaController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +38,48 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/firma/podaci', [FirmaController::class, 'create'])->name('firma.create');
     Route::post('/firma/dodaj', [FirmaController::class, 'store'])->name('firma.store');
+    Route::get('/firma/cekanje-verifikacije', [FirmaController::class, 'waiting'])->name('firm.verification.waiting');
+});
+
+Route::middleware(['auth', 'verified', 'firma.verified'])
+    ->prefix('b2b')
+    ->name('b2b.')
+    ->group(function () {
+        Route::get('/', [FirmaController::class, 'B2BMain'])->name('main');
+        Route::get('/proizvodi/{slug}', [FirmaController::class, 'Products'])->name('products.byCategory');
+    });
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.store');
+
+    Route::middleware(['admin'])->group(function () {
+        Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+        Route::get('/porudzbine', [AdminController::class, 'orders'])->name('orders');
+        Route::put('/porudzbine/{id}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+
+        Route::get('/proizvodi', [AdminController::class, 'products'])->name('products');
+        Route::post('/proizvodi', [AdminController::class, 'storeProduct'])->name('products.store');
+        Route::put('/proizvodi/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
+
+        Route::get('/kategorije', [AdminController::class, 'categories'])->name('categories');
+        Route::post('/kategorije', [AdminController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/kategorije/{id}', [AdminController::class, 'updateCategory'])->name('categories.update');
+
+        Route::get('/b2b', [AdminController::class, 'b2b'])->name('b2b');
+        Route::put('/b2b/{id}', [AdminController::class, 'updateB2b'])->name('b2b.update');
+
+        Route::middleware(['admin.only'])->group(function () {
+            Route::delete('/proizvodi/{id}', [AdminController::class, 'deleteProduct'])->name('products.delete');
+            Route::delete('/kategorije/{id}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
+
+            Route::get('/korisnici', [AdminController::class, 'users'])->name('users');
+            Route::post('/korisnici', [AdminController::class, 'storeUser'])->name('users.store');
+            Route::put('/korisnici/{id}', [AdminController::class, 'updateUser'])->name('users.update');
+        });
+    });
 });
 
 require __DIR__ . '/auth.php';

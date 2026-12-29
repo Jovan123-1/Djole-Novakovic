@@ -13,10 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->alias([
+            'firma.verified' => \App\Http\Middleware\HandleFirmaVerification::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.only' => \App\Http\Middleware\AdminOnlyMiddleware::class,
+        ]);
+
         $middleware->web(append: [
             \App\Http\Middleware\PostojiliGost::class,
-            \App\Http\Middleware\ObavezniPodaciOFirmi::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\ObavezniPodaciOFirmi::class,
+            \App\Http\Middleware\HandleFirmaVerification::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

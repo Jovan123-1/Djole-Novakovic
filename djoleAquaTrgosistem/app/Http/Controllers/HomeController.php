@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Adrese;
 use App\Models\Kategorija;
 use App\Models\Korpa;
 use App\Models\ListaZelja;
@@ -40,21 +41,69 @@ class HomeController extends Controller
         ]);
     }
 
-    public function Products(string $slug): Response
+    public function Products(Request $request, string $slug): Response
     {
         $subcategory = Kategorija::query()
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $proizvodi = Proizvod::query()
-            ->with(['jedinicaMere', 'poreskaStopa', 'proizvodjac', 'glavniBarkod'])
+        $baseQuery = Proizvod::query()
             ->where('category_id', $subcategory->id)
-            ->where('is_active', true)
-            ->get();
+            ->where('is_active', true);
+
+        $dostupniProizvodjaci = (clone $baseQuery)
+            ->whereNotNull('proizvodjac_id')
+            ->with('proizvodjac')
+            ->get()
+            ->pluck('proizvodjac')
+            ->filter()
+            ->unique('id')
+            ->sortBy('naziv')
+            ->values();
+
+        $opsegCena = (clone $baseQuery)
+            ->selectRaw('MIN(price) as min, MAX(price) as max')
+            ->first();
+
+        $query = (clone $baseQuery)
+            ->with(['jedinicaMere', 'poreskaStopa', 'proizvodjac', 'glavniBarkod']);
+
+
+
+        if ($request->filled('proizvodjac')) {
+            $query->whereIn('proizvodjac_id', (array) $request->input('proizvodjac'));
+        }
+
+        if ($request->filled('cena_od')) {
+            $query->where('price', '>=', (float) $request->input('cena_od'));
+        }
+
+        if ($request->filled('cena_do')) {
+            $query->where('price', '<=', (float) $request->input('cena_do'));
+        }
+
+        if ($request->boolean('na_stanju')) {
+            $query->where('stock_quantity', '>', 0);
+        }
+
+        match ($request->input('sort')) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'newest' => $query->orderBy('id', 'desc'),
+            default => $query->orderBy('name', 'asc'),
+        };
+
+        $proizvodi = $query->get();
 
         return Inertia::render('Shop/Products', [
             'subcategory' => $subcategory,
             'products' => $proizvodi,
+            'filterOptions' => [
+                'proizvodjaci' => $dostupniProizvodjaci,
+                'minCena' => (float) ($opsegCena->min ?? 0),
+                'maxCena' => (float) ($opsegCena->max ?? 0),
+            ],
+            'activeFilters' => $request->only(['q', 'proizvodjac', 'cena_od', 'cena_do', 'na_stanju', 'sort']),
         ]);
     }
 
@@ -106,6 +155,7 @@ class HomeController extends Controller
                 'product_id' => $proizvod->id,
                 'quantity' => $novaKolicina,
             ]);
+
         }
 
         return back();
@@ -217,6 +267,7 @@ class HomeController extends Controller
                 : ['nullable'],
             'phone' => $isGuest ? ['required', 'string', 'max:13'] : ['nullable'],
             'address_id' => ['nullable', 'integer'],
+            'recipient_name' => ['nullable', 'string', 'max:100'],
             'address_type' => ['nullable', 'required_without:address_id', Rule::in(['dostava', 'gradiliste'])],
             'street' => ['nullable', 'required_without:address_id', 'string', 'max:255'],
             'number' => ['nullable', 'required_without:address_id', 'integer', 'min:1'],
@@ -237,20 +288,36 @@ class HomeController extends Controller
 
             $stavkeKorpe = Korpa::with('product')->where($owner)->get();
 
-            if ($stavkeKorpe->isEmpty())
+            if ($stavkeKorpe->isEmpty()) {
                 return back()->withErrors(['cart' => 'Korpa je prazna.']);
+            }
+
+            $adresa = !empty($validated['address_id'])
+                ? Adrese::where('user_id', $user->id)->findOrFail($validated['address_id'])
+                : Adrese::create([
+                    'user_id' => $user->id,
+                    'gost_id' => null,
+                    'address_type' => $validated['address_type'],
+                    'recipient_name' => $validated['recipient_name'],
+                    'street' => $validated['street'],
+                    'number' => $validated['number'],
+                    'city' => $validated['city'],
+                    'postal_code' => $validated['postal_code'],
+                    'country' => $validated['country'] ?? 'Srbija',
+                    'is_default' => Adrese::where('user_id', $user->id)->doesntExist() ? 1 : 0,
+                ]);
 
             $totalAmount = $stavkeKorpe->sum(
-                fn($stavka) => (float) $stavka->price * (float) $stavka->quantity
+                fn($stavka) => (float) $stavka->product->price * (float) $stavka->quantity
             );
 
             $porudzbina = Porudzbine::create([
                 'user_id' => $user->id,
                 'gost_id' => null,
-                'shipping_address_id' => $validated['address_id'],
+                'shipping_address_id' => $adresa->id,
                 'payment_method' => $validated['payment_method'],
                 'total_amount' => $totalAmount,
-                'notes' => $validated['note'],
+                'notes' => $validated['note'] ?? null,
             ]);
 
             $orderId = $porudzbina->id;
@@ -268,7 +335,60 @@ class HomeController extends Controller
 
             Korpa::where($owner)->delete();
         } else {
+            $gost = $request->attributes->get('current_gost');
+            abort_unless($gost, 403);
+            $gost->update([
+                'firts_name' => $validated['first_name'],
+                'last_name' => $validated['last_name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+            ]);
 
+            $owner = $this->ownerColumn($request);
+
+            $stavkeKorpe = Korpa::with('product')->where($owner)->get();
+
+            if ($stavkeKorpe->isEmpty())
+                return back()->withErrors(['cart' => 'Korpa je prazna.']);
+
+            $adresa = Adrese::where('gost_id', $gost->id)->first() ?? Adrese::create([
+                'user_id' => null,
+                'gost_id' => $gost->id,
+                'address_type' => $validated['address_type'],
+                'recipient_name' => $validated['recipient_name'],
+                'street' => $validated['street'],
+                'number' => $validated['number'],
+                'city' => $validated['city'],
+                'postal_code' => $validated['postal_code'],
+                'country' => $validated['country'] ?? 'Srbija',
+                'is_default' => 0,
+            ]);
+
+            $totalAmount = $stavkeKorpe->sum(
+                fn($stavka) => (float) $stavka->product->price * (float) $stavka->quantity
+            );
+
+            $porudzbina = Porudzbine::create([
+                'user_id' => null,
+                'gost_id' => $gost->id,
+                'shipping_address_id' => $validated['address_id'],
+                'payment_method' => $validated['payment_method'],
+                'total_amount' => $totalAmount,
+                'notes' => $validated['note'],
+            ]);
+
+            foreach ($stavkeKorpe as $x) {
+                StavkePorudzbine::create([
+                    'order_id' => $porudzbina->id,
+                    'product_id' => $x->product_id,
+                    'quantity' => $x->quantity,
+                    'unit_price' => $x->product->price,
+                    'discount_applied' => 0,
+                    'total_price' => (float) $x->product->price * (float) $x->quantity,
+                ]);
+            }
+
+            Korpa::where($owner)->delete();
         }
 
         $redirectUrl = session()->pull('url_pre_korpe', route('home')); // ili '/'

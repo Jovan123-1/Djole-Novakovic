@@ -15,10 +15,6 @@ class Gosti extends Model
         'first_name',
         'last_name',
         'email',
-        'phone',
-        'street_and_num',
-        'city',
-        'postal_code',
-        'country',
+        'phone'
     ];
 }

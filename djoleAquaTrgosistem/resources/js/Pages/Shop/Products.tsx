@@ -2,7 +2,7 @@ import React from "react";
 import Header from "@/Layouts/Header";
 import Footer from "@/Layouts/Footer";
 import ProductMain from "@/Components/Catalog/ProductMain";
-import { ProductProps } from "@/types/models";
+import { ProductProps, FilterOptions, ActiveFilters } from "@/types/models";
 
 export type {
     JedinicaMere,
@@ -11,9 +11,21 @@ export type {
     ArtikalBarkod,
     Product,
     ProductProps,
+    FilterOptions,
+    ActiveFilters,
 } from "@/types/models";
 
-export default ({ subcategory, products }: ProductProps) => {
+interface ProductsPageProps extends ProductProps {
+    filterOptions: FilterOptions;
+    activeFilters: ActiveFilters;
+}
+
+export default ({
+    subcategory,
+    products,
+    filterOptions,
+    activeFilters,
+}: ProductsPageProps) => {
     return (
         <div className="flex min-h-screen flex-col bg-slate-50/70 text-slate-800 antialiased">
             <Header />
@@ -21,6 +33,8 @@ export default ({ subcategory, products }: ProductProps) => {
                 <ProductMain
                     subcategory={subcategory}
                     products={products}
+                    filterOptions={filterOptions}
+                    activeFilters={activeFilters}
                 />
             </div>
             <Footer />
