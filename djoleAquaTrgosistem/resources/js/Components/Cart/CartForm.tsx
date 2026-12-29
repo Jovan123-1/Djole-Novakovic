@@ -37,55 +37,63 @@ export default ({
     const defaultAdresa =
         adrese.find((a) => Number(a.is_default) === 1) || adrese[0] || null;
 
+    const [selectedAddressKey, setSelectedAddressKey] = useState<number | null>(
+        defaultAdresa ? defaultAdresa.id : null
+    );
     const [useNewAddress, setUseNewAddress] = useState<boolean>(
         adrese.length === 0
     );
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         is_guest: isGuest,
-        address_id: !useNewAddress && defaultAdresa ? defaultAdresa.id : null,
 
         first_name: user?.first_name ?? "",
         last_name: user?.last_name ?? "",
         email: user?.email ?? "",
         phone: user?.phone ?? "",
 
-        address_type: "dostava" as "dostava" | "gradiliste",
-        recipient_name: user
-            ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
-            : "",
-        street: "",
-        number: "",
-        city: "",
-        postal_code: "",
-        country: "Srbija",
-        total_amount: ukupnaCena,
+        address_type: (defaultAdresa ? defaultAdresa.address_type : "dostava") as
+            | "dostava"
+            | "gradiliste",
+        recipient_name: defaultAdresa
+            ? defaultAdresa.recipient_name || ""
+            : user
+                ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+                : "",
+        street: defaultAdresa ? defaultAdresa.street : "",
+        number: defaultAdresa ? String(defaultAdresa.number) : "",
+        city: defaultAdresa ? defaultAdresa.city : "",
+        postal_code: defaultAdresa ? String(defaultAdresa.postal_code) : "",
+        country: defaultAdresa ? defaultAdresa.country || "Srbija" : "Srbija",
         payment_method: "pouzece" as "pouzece" | "virman" | "kartica",
         note: "",
     });
 
+    const selectAddress = (adr: AdresaKorisnika) => {
+        setSelectedAddressKey(adr.id);
+        setUseNewAddress(false);
+        setData((prev) => ({
+            ...prev,
+            address_type: adr.address_type as "dostava" | "gradiliste",
+            recipient_name: adr.recipient_name || "",
+            street: adr.street,
+            number: String(adr.number),
+            city: adr.city,
+            postal_code: String(adr.postal_code),
+            country: adr.country || "Srbija",
+        }));
+        clearErrors("address_type", "street", "number", "city", "postal_code");
+    };
+
     useEffect(() => {
-        if (adrese.length > 0 && !useNewAddress && !data.address_id) {
+        if (adrese.length > 0 && !useNewAddress && selectedAddressKey === null) {
             const podrazumevana =
                 adrese.find((x) => Number(x.is_default) === 1) || adrese[0];
-            if (podrazumevana) {
-                setData("address_id", Number(podrazumevana.id));
-            }
+            selectAddress(podrazumevana);
         }
     }, [adrese]);
 
     const currentStepIndex = steps.findIndex((s) => s.id === step);
-
-    const handleSelectSavedAddress = (id: number) => {
-        setUseNewAddress(false);
-        setData("address_id", id);
-        clearErrors("street", "number", "city", "postal_code", "recipient_name");
-    };
-
-    const handleSwitchToNewAddress = () => {
-        setUseNewAddress(true);
-        setData("address_id", null);
-    };
 
     const handleNext = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -109,6 +117,8 @@ export default ({
             onError: (err) => console.log("Greška validacije:", err),
         });
     };
+
+    const errorList = Object.values(errors).filter(Boolean);
 
     return (
         <form
@@ -155,6 +165,12 @@ export default ({
                         </span>
                     )}
                 </div>
+
+                {errorList.length > 0 && (
+                    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                        {errorList[0]}
+                    </div>
+                )}
 
                 {step === "podaci" && isGuest && (
                     <div className="space-y-4">
@@ -282,7 +298,7 @@ export default ({
                                 </p>
                                 <button
                                     type="button"
-                                    onClick={handleSwitchToNewAddress}
+                                    onClick={() => setUseNewAddress(true)}
                                     className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
                                 >
                                     + Dodaj adresu
@@ -293,13 +309,12 @@ export default ({
                         {adrese.length > 0 && (
                             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                 {adrese.map((adr) => {
-                                    const selected =
-                                        !useNewAddress && data.address_id === adr.id;
+                                    const isSelected = !useNewAddress && selectedAddressKey === adr.id;
                                     return (
                                         <div
                                             key={adr.id}
-                                            onClick={() => handleSelectSavedAddress(adr.id)}
-                                            className={`cursor-pointer rounded-xl border p-3 transition ${selected
+                                            onClick={() => selectAddress(adr)}
+                                            className={`cursor-pointer rounded-xl border p-3 transition ${isSelected
                                                     ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
                                                     : "border-slate-200 hover:border-slate-300 bg-white"
                                                 }`}
@@ -325,7 +340,7 @@ export default ({
                                 {!useNewAddress && (
                                     <button
                                         type="button"
-                                        onClick={handleSwitchToNewAddress}
+                                        onClick={() => setUseNewAddress(true)}
                                         className="w-full cursor-pointer rounded-xl border border-dashed border-slate-300 p-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
                                     >
                                         + Dodaj novu adresu
@@ -339,9 +354,6 @@ export default ({
                                 <AddressForm
                                     cancele={() => {
                                         setUseNewAddress(false);
-                                        if (defaultAdresa) {
-                                            setData("address_id", Number(defaultAdresa.id));
-                                        }
                                     }}
                                 />
                             </div>
@@ -437,7 +449,7 @@ export default ({
                             Način plaćanja i napomena
                         </h2>
 
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 gap-2">
                             {[
                                 { id: "pouzece", label: "Pouzećem" },
                                 { id: "kartica", label: "Kartica" },
