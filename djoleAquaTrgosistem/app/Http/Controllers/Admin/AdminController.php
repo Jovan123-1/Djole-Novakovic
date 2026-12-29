@@ -9,6 +9,7 @@ use App\Models\Dobavljac;
 use App\Models\JedinicaMere;
 use App\Models\Kategorija;
 use App\Models\Korisnici;
+use App\Models\PodaciOFirmi;
 use App\Models\PoreskaStopa;
 use App\Models\Porudzbine;
 use App\Models\Proizvod;
@@ -375,11 +376,16 @@ class AdminController extends Controller
             'discount_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
         ]);
 
-        $user->update($validated);
+        DB::transaction(function () use ($user, $validated) {
+            $user->update($validated);
+
+            PodaciOFirmi::where('user_id', $user->id)->update([
+                'verificated' => (bool) $validated['is_approved_b2b'],
+            ]);
+        });
 
         return back();
     }
-
     public function users(Request $request): Response
     {
         $query = Korisnici::orderByDesc('id');

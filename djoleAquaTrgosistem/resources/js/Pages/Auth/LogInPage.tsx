@@ -1,8 +1,20 @@
 import React from "react";
+import { PageProps } from "@inertiajs/core";
 import IconButton from "@/Components/UI/IconButton";
 import { useForm, router } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
+
+type LoginPageProps = PageProps & {
+    errors?: {
+        email?: string;
+        password?: string;
+    };
+};
+
 
 export default function Login() {
+
+    const { props } = usePage<LoginPageProps>();
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -18,7 +30,13 @@ export default function Login() {
         router.visit('/register');
     };
 
-    const errorMessage = errors.email || errors.password || Object.values(errors)[0];
+    const errorMessage =
+        errors.email ||
+        errors.password ||
+        props.errors?.email ||
+        props.errors?.password ||
+        Object.values(errors)[0] ||
+        Object.values(props.errors ?? {})[0];
 
     return (
         <div className="min-h-screen w-full bg-slate-100 bg-repeat bg-[length:120px_auto] flex items-center justify-center p-3 sm:p-6 md:p-8">
@@ -32,7 +50,7 @@ export default function Login() {
                 </div>
                 <div className="w-full md:w-1/2 bg-white p-5 sm:p-8 md:p-10 lg:p-14 flex flex-col justify-center gap-4 sm:gap-5">
                     <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
-                        {Object.keys(errors).length > 0 && (
+                        {Boolean(errorMessage) !== null && (
                             <div
                                 role="alert"
                                 className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 shadow-xs"

@@ -95,9 +95,8 @@ export default function B2B({ companies }: B2BProps) {
                                                 <button
                                                     type="button"
                                                     onClick={() => saveCompany(c, !approved)}
-                                                    className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-white ${
-                                                        approved ? "bg-amber-600 hover:bg-amber-700" : "bg-emerald-600 hover:bg-emerald-700"
-                                                    }`}
+                                                    className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-white ${approved ? "bg-amber-600 hover:bg-amber-700" : "bg-emerald-600 hover:bg-emerald-700"
+                                                        }`}
                                                 >
                                                     {approved ? "Povuci" : "Odobri"}
                                                 </button>
