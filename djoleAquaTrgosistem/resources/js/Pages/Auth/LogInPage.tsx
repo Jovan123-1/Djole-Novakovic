@@ -50,7 +50,7 @@ export default function Login() {
                 </div>
                 <div className="w-full md:w-1/2 bg-white p-5 sm:p-8 md:p-10 lg:p-14 flex flex-col justify-center gap-4 sm:gap-5">
                     <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
-                        {Boolean(errorMessage) !== null && (
+                        {errorMessage && (
                             <div
                                 role="alert"
                                 className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 shadow-xs"

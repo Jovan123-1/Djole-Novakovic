@@ -14,6 +14,7 @@ use App\Models\PoreskaStopa;
 use App\Models\Porudzbine;
 use App\Models\Proizvod;
 use App\Models\Proizvodjac;
+use App\Models\StavkePorudzbine;
 use App\Models\Zaliha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -103,7 +104,60 @@ class AdminController extends Controller
             'status' => ['required', Rule::in(['na_cekanju', 'u_obradi', 'poslato', 'isporuceno', 'otkazano'])],
         ]);
 
-        Porudzbine::findOrFail($id)->update(['status' => $validated['status']]);
+        $porudzbina = Porudzbine::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $noviStatus = $validated['status'];
+        $stariStatus = $porudzbina->status;
+
+        if ($noviStatus === 'otkazano' && $stariStatus !== 'na_cekanju') {
+            return back()->withErrors([
+                'order' => 'Moguće je otkazati samo porudžbine koje su na čekanju.',
+            ]);
+        }
+
+        if ($stariStatus === $noviStatus) {
+            return back();
+        }
+
+        DB::transaction(function () use ($porudzbina, $stariStatus, $noviStatus) {
+            $porudzbina->update(['status' => $noviStatus]);
+
+            if ($noviStatus === 'otkazano' && $stariStatus !== 'otkazano') {
+                $stavke = StavkePorudzbine::where('order_id', $porudzbina->id)->get();
+
+                foreach ($stavke as $stavka) {
+                    $proizvod = Proizvod::where('id', $stavka->product_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$proizvod || $proizvod->usluga) {
+                        continue;
+                    }
+
+                    $kolicina = (float) $stavka->quantity;
+
+                    $zaliha = Zaliha::where('artikal_id', $proizvod->id)
+                        ->orderBy('magacin_id')
+                        ->first();
+
+                    if ($zaliha) {
+                        $novaKolicina = round((float) $zaliha->kolicina + $kolicina, 3);
+
+                        Zaliha::where('artikal_id', $zaliha->artikal_id)
+                            ->where('magacin_id', $zaliha->magacin_id)
+                            ->update(['kolicina' => $novaKolicina]);
+                    }
+
+                    $novoStanje = round((float) $proizvod->stock_quantity + $kolicina, 3);
+                    Proizvod::where('id', $proizvod->id)->update([
+                        'stock_quantity' => floor($novoStanje) == $novoStanje ? (int) $novoStanje : $novoStanje,
+                    ]);
+                }
+            }
+        });
 
         return back();
     }
